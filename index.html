@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DeadlineMate</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: #f5f7fb;
+      margin: 0;
+    }
+
+    header {
+      background: #1e293b;
+      color: white;
+      padding: 20px;
+      text-align: center;
+      font-size: 24px;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 900px;
+      margin: 40px auto;
+    }
+
+    .box {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      padding: 10px 15px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .task {
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .urgent { background: #fee2e2; }
+    .soon { background: #fef3c7; }
+    .safe { background: #dcfce7; }
+
+  </style>
+</head>
+
+<body>
+
+<header>📅 DeadlineMate</header>
+
+<div class="container">
+
+  <div class="box">
+    <h3>Add Deadline</h3>
+
+    <input id="task" placeholder="Task name">
+    <input id="course" placeholder="Course name">
+    <input id="date" type="date">
+
+    <select id="priority">
+      <option>High</option>
+      <option>Medium</option>
+      <option>Low</option>
+    </select>
+
+    <button onclick="add()">Add</button>
+  </div>
+
+  <div class="box">
+    <h3>Your Deadlines</h3>
+    <div id="list"></div>
+  </div>
+
+</div>
+
+<script>
+
+let data = JSON.parse(localStorage.getItem("data")) || [];
+
+function add() {
+  let task = document.getElementById("task").value;
+  let course = document.getElementById("course").value;
+  let date = document.getElementById("date").value;
+  let priority = document.getElementById("priority").value;
+
+  if(!task || !course || !date){
+    alert("Fill all fields!");
+    return;
+  }
+
+  data.push({task, course, date, priority});
+  localStorage.setItem("data", JSON.stringify(data));
+
+  render();
+}
+
+function getStatus(date){
+  let now = new Date();
+  let d = new Date(date);
+  let diff = (d - now) / (1000*60*60*24);
+
+  if(diff < 0) return "urgent";
+  if(diff <= 2) return "urgent";
+  if(diff <= 7) return "soon";
+  return "safe";
+}
+
+function render(){
+  let list = document.getElementById("list");
+  list.innerHTML = "";
+
+  data.forEach((item, i)=>{
+    let status = getStatus(item.date);
+
+    let div = document.createElement("div");
+    div.className = "task " + status;
+
+    div.innerHTML = `
+      <b>${item.task}</b><br>
+      ${item.course}<br>
+      ${item.date}<br>
+      ${item.priority}<br><br>
+      <button onclick="del(${i})">Delete</button>
+    `;
+
+    list.appendChild(div);
+  });
+}
+
+function del(i){
+  data.splice(i,1);
+  localStorage.setItem("data", JSON.stringify(data));
+  render();
+}
+
+render();
+
+</script>
+
+</body>
+</html>
